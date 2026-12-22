@@ -6,7 +6,7 @@
     <title>Vexiaro Studio — Visual AI Agent &amp; MCP Config Builder</title>
     <meta
       name="description"
-      content="Open-source 100% client-side visual builder for AI agent rules, subagents, skills, and MCP configs for Google Antigravity, Claude Code, Cursor, and OpenAI Codex."
+      content="Open-source 100% client-side visual builder and converter for CLAUDE.md, AGENTS.md, GEMINI.md, Cursor .mdc rules, subagents, skills, and OS-aware MCP configs."
     />
     <meta name="theme-color" content="#F4FBF6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#101411" media="(prefers-color-scheme: dark)" />
@@ -23,7 +23,7 @@
     />
     <meta
       property="og:description"
-      content="Build rules, subagents, skills, and MCP configs visually for Antigravity, Claude Code, Cursor, and OpenAI Codex. 100% client-side."
+      content="Build and convert CLAUDE.md, AGENTS.md, GEMINI.md, Cursor .mdc rules, and OS-aware MCP configs visually in your browser. 100% client-side."
     />
     <meta property="og:image" content="__SITE_URL__/og-image.png" />
     <meta property="og:image:secure_url" content="__SITE_URL__/og-image.png" />
@@ -44,13 +44,32 @@
     />
     <meta
       name="twitter:description"
-      content="Visual builder for AI agent rules, subagents, skills, and MCP configurations. 100% client-side."
+      content="Visual builder and converter for AI agent rules, subagents, skills, and MCP configurations. 100% client-side."
     />
     <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
     <meta
       name="twitter:image:alt"
       content="Vexiaro Studio — Visual AI Agent & MCP Config Builder"
     />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Vexiaro Studio",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web (Linux, macOS, Windows configs)",
+        "url": "__SITE_URL__/",
+        "image": "__SITE_URL__/og-image.png",
+        "description": "Open-source 100% client-side visual builder and converter for CLAUDE.md, AGENTS.md, GEMINI.md, Cursor .mdc rules, subagents, skills, and MCP server configs.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
 
     <!-- Prevent theme flash before React mounts -->
     <script>
@@ -74,6 +93,18 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6;">
+        <h1>Vexiaro Studio — Visual AI Agent &amp; MCP Config Builder</h1>
+        <p>Open-source 100% client-side generator and converter for Google Antigravity (GEMINI.md), Claude Code (CLAUDE.md), Cursor (.cursor/rules/*.mdc), and OpenAI Codex (AGENTS.md &amp; config.toml), plus 16 OS-aware MCP server presets for Linux, macOS, and Windows.</p>
+        <nav>
+          <a href="/">Studio</a> ·
+          <a href="/templates">Starter Templates</a> ·
+          <a href="/mcp-hub">MCP Hub</a> ·
+          <a href="/converter">Config Converter</a>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
