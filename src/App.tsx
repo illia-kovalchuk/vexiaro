@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { ConverterView } from './components/ConverterView';
 import { Header } from './components/Header';
 import { McpHubView } from './components/McpHubView';
@@ -118,6 +119,7 @@ export default function App() {
       }}
     >
       <Analytics />
+      <SpeedInsights />
       <Header
         activeSection={section}
         onSelectSection={navigate}
