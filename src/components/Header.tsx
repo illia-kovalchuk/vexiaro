@@ -163,6 +163,8 @@ export function Header({
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Open Vexiaro Studio on GitHub"
+              title="Open Vexiaro Studio on GitHub"
               className="m3-focus inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors duration-200 sm:px-4"
               style={{
                 backgroundColor: 'var(--surface-container)',
@@ -170,7 +172,7 @@ export function Header({
               }}
             >
               <span className="hidden sm:inline">GitHub</span>
-              <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+              <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 opacity-80" />
             </a>
           </div>
         </div>
