@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  --bg: #F4FBF6;
+  --surface-container: #E8F3EB;
+  --surface-container-high: #DCEAE0;
+  --primary: #266A43;
+  --on-primary: #FFFFFF;
+  --primary-container: #B8F1C6;
+  --on-primary-container: #07381B;
+  --text-primary: #121F17;
+  --text-secondary: #425448;
+  --outline-variant: #C0CDC3;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #101411;
+  --surface-container: #181E1A;
+  --surface-container-high: #222924;
+  --primary: #8BD8A3;
+  --on-primary: #00391B;
+  --primary-container: #1D4F31;
+  --on-primary-container: #C7F8D3;
+  --text-primary: #E2ECE4;
+  --text-secondary: #9EB0A3;
+  --outline-variant: #3D4940;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family:
+      Inter,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Roboto,
+      "Helvetica Neue",
+      Arial,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background-color: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+}
+
+/* M3 focus ring */
+.m3-focus:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.m3-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+/* Subtle tonal scrollbars for code previews & tab strips */
+.m3-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline-variant) transparent;
+}
+
+.m3-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.m3-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.m3-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--outline-variant);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.m3-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-secondary);
+}

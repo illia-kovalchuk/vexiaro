@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vexiaro Studio — Visual AI Agent Config Builder</title>
+    <meta
+      name="description"
+      content="Open-source 100% client-side visual builder for AI agent rules, subagents, skills, and MCP configs for Google Antigravity, Claude Code, and Cursor."
+    />
+    <meta name="theme-color" content="#F4FBF6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101411" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="__SITE_URL__/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:title" content="Vexiaro Studio — Visual AI Agent Config Builder" />
+    <meta
+      property="og:description"
+      content="Build rules, subagents, skills, and mcp_config.json for Google Antigravity, Claude Code, and Cursor right in your browser."
+    />
+    <meta property="og:site_name" content="Vexiaro Studio" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Vexiaro Studio — Visual AI Agent Config Builder" />
+    <meta
+      name="twitter:description"
+      content="Visual builder for AI agent rules, subagents, skills, and MCP configurations. 100% client-side."
+    />
+
+    <!-- Prevent theme flash before React mounts -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('vexiaro-theme');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored === 'dark' || stored === 'light'
+            ? stored
+            : prefersDark
+              ? 'dark'
+              : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

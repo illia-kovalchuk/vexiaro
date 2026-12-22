@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .vex-bg { fill: #E8F3EB; }
+    .vex-mark { fill: #266A43; }
+    @media (prefers-color-scheme: dark) {
+      .vex-bg { fill: #181E1A; }
+      .vex-mark { fill: #8BD8A3; }
+    }
+  </style>
+  <rect class="vex-bg" width="64" height="64" rx="18" />
+  <path
+    class="vex-mark"
+    d="M16.5 18H25.2L32 37.8L38.8 18H47.5L36.2 48H27.8L16.5 18Z"
+  />
+  <circle class="vex-mark" cx="32" cy="18.5" r="3.5" opacity="0.55" />
+</svg>
