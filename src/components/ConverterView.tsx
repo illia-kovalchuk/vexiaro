@@ -242,6 +242,8 @@ export function ConverterView({
               ref={fileInputRef}
               type="file"
               multiple
+              aria-label="Upload configuration files"
+              tabIndex={-1}
               accept=".md,.mdc,.json,.toml,.cursorrules,text/plain,application/json"
               className="hidden"
               onChange={(e) => {

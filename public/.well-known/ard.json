@@ -1,0 +1,86 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Vexiaro Studio",
+    "documentationUrl": "https://www.vexiaro.dev/llms.txt",
+    "logoUrl": "https://www.vexiaro.dev/favicon.svg"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:www.vexiaro.dev:web:studio",
+      "displayName": "Vexiaro Studio Config Builder",
+      "type": "text/html",
+      "url": "https://www.vexiaro.dev/",
+      "description": "100% client-side visual builder and Node Graph editor for generating CLAUDE.md, GEMINI.md, AGENTS.md, Cursor .mdc rules, subagents, skills, and MCP configs.",
+      "tags": [
+        "ai-agents",
+        "claude-code",
+        "cursor",
+        "codex",
+        "antigravity",
+        "mcp"
+      ],
+      "representativeQueries": [
+        "Generate CLAUDE.md and .claude/skills configuration",
+        "Build AGENTS.md and .codex/config.toml for OpenAI Codex",
+        "Create GEMINI.md and .agents/mcp_config.json for Antigravity"
+      ]
+    },
+    {
+      "identifier": "urn:air:www.vexiaro.dev:web:mcp-hub",
+      "displayName": "Vexiaro MCP Hub",
+      "type": "text/html",
+      "url": "https://www.vexiaro.dev/mcp-hub",
+      "description": "Searchable catalog of 16 OS-aware MCP server presets for Linux, macOS, and Windows including GitHub, Vercel, Context7, Playwright, Blender, PostgreSQL, Supabase, and Figma.",
+      "tags": [
+        "mcp",
+        "mcp-config",
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "representativeQueries": [
+        "How to configure MCP servers on Windows with cmd /c",
+        "Generate mcp.json for Context7, Playwright, and Supabase",
+        "Generate Codex config.toml MCP server blocks"
+      ]
+    },
+    {
+      "identifier": "urn:air:www.vexiaro.dev:web:converter",
+      "displayName": "Vexiaro Cross-Platform Config Converter",
+      "type": "text/html",
+      "url": "https://www.vexiaro.dev/converter",
+      "description": "Instant browser-based converter between CLAUDE.md, GEMINI.md, AGENTS.md, Cursor .cursorrules/.mdc, mcp_config.json, .mcp.json, and .codex/config.toml.",
+      "tags": [
+        "converter",
+        "claude-md",
+        "agents-md",
+        "cursorrules"
+      ],
+      "representativeQueries": [
+        "Convert CLAUDE.md to AGENTS.md and Codex config.toml",
+        "Convert Cursor .mdc rules to Claude Code skills",
+        "Migrate GEMINI.md and mcp_config.json to Cursor"
+      ]
+    },
+    {
+      "identifier": "urn:air:www.vexiaro.dev:web:templates",
+      "displayName": "Vexiaro Starter Templates",
+      "type": "text/html",
+      "url": "https://www.vexiaro.dev/templates",
+      "description": "Curated 1-click AI agent setup templates for Godot + Blender game dev, ESP32 embedded firmware, React + Vite fullstack web apps, and Linux security scripts.",
+      "tags": [
+        "templates",
+        "godot",
+        "esp32",
+        "react",
+        "linux"
+      ],
+      "representativeQueries": [
+        "AI agent rules template for Godot and Blender",
+        "ESP32 PlatformIO CLAUDE.md and GEMINI.md template",
+        "React Vite TypeScript AI agent configuration starter"
+      ]
+    }
+  ]
+}

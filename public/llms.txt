@@ -1,0 +1,25 @@
+# Vexiaro Studio
+
+> Open-source, 100% client-side visual builder and cross-platform converter for AI coding agent rules, subagents, skills, and MCP server configurations targeting Google Antigravity, Claude Code, Cursor, and OpenAI Codex.
+
+Vexiaro Studio runs entirely in the browser with no backend, no database, and no login required. Users configure project rules, specialized subagents, reusable skills, and OS-aware MCP servers (Linux, macOS, Windows), inspect live generated files with built-in JSON/TOML/YAML validation, and export via `.zip`, Bash/PowerShell CLI scripts, or compressed `#cfg=...` shareable URLs.
+
+## Core Pages
+
+- [Studio Workspace](https://www.vexiaro.dev/): Visual Form View and lazy-loaded Node Graph editor with editable Live Preview, token estimation, real-time linter, `.zip` export, and Bash/PowerShell CLI script generator.
+- [Starter Templates](https://www.vexiaro.dev/templates): 1-click starter setups for Indie Game Dev (Godot + Blender), Embedded / ESP32 (PlatformIO), Web Fullstack (React + Vite), and Cybersecurity / Linux Scripts.
+- [MCP Hub](https://www.vexiaro.dev/mcp-hub): Searchable catalog of 16 OS-aware MCP server presets (Blender, Context7, GitHub, Vercel, Filesystem, Playwright, PostgreSQL, SQLite, Supabase, Fetch, Memory, Sequential Thinking, Docker, Figma, Linear, Brave Search) with Linux, macOS, and Windows (`cmd /c`) command generation.
+- [Config Converter](https://www.vexiaro.dev/converter): Cross-platform converter between `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `.cursor/rules/*.mdc`, `mcp_config.json`, `.mcp.json`, and `.codex/config.toml`.
+
+## Supported Agent Formats
+
+- **Google Antigravity**: `GEMINI.md`, `.agents/agents/<name>.md`, `.agents/skills/<name>/SKILL.md`, `.agents/mcp_config.json`
+- **Claude Code**: `CLAUDE.md`, `.claude/agents/<name>.md`, `.claude/skills/<name>/SKILL.md`, `.mcp.json`
+- **Cursor**: `.cursor/rules/<name>.mdc`, `.cursor/mcp.json` (uses `${env:VAR}` interpolation)
+- **OpenAI Codex**: `AGENTS.md`, `.codex/skills/<name>/SKILL.md`, `.codex/config.toml` (uses `env_vars` forwarding)
+
+## Discovery & Documentation
+
+- [ARD Manifest](https://www.vexiaro.dev/.well-known/ard.json): Machine-readable Agentic Resource Discovery 1.0 manifest.
+- [Sitemap](https://www.vexiaro.dev/sitemap.xml): XML sitemap of all public pages.
+- [GitHub Repository](https://github.com/illia-kovalchuk/vexiaro): MIT-licensed source code, tests, and releases.

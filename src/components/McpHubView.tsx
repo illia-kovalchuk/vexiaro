@@ -194,7 +194,7 @@ export function McpHubView({
         </div>
 
         <div
-          role="tablist"
+          role="radiogroup"
           aria-label="Filter MCP servers by category"
           className="flex flex-wrap items-center gap-2"
         >
@@ -204,8 +204,8 @@ export function McpHubView({
               <button
                 key={category}
                 type="button"
-                role="tab"
-                aria-selected={isSelected}
+                role="radio"
+                aria-checked={isSelected}
                 onClick={() => setActiveCategory(category)}
                 className="m3-focus inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200"
                 style={

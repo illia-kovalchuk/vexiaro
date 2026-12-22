@@ -414,15 +414,15 @@ export function StudioView({
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Form View | Node Graph Segmented Toggle */}
           <div
-            role="tablist"
+            role="radiogroup"
             aria-label="Studio editor mode"
             className="inline-flex items-center gap-1 rounded-full p-1 transition-colors duration-200"
             style={{ backgroundColor: 'var(--surface-container-high)' }}
           >
             <button
               type="button"
-              role="tab"
-              aria-selected={viewMode === 'form'}
+              role="radio"
+              aria-checked={viewMode === 'form'}
               onClick={() => setViewMode('form')}
               className="m3-focus inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200"
               style={
@@ -442,8 +442,8 @@ export function StudioView({
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={viewMode === 'graph'}
+              role="radio"
+              aria-checked={viewMode === 'graph'}
               onClick={() => setViewMode('graph')}
               className="m3-focus inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200"
               style={
@@ -583,15 +583,15 @@ export function StudioView({
         <>
           {/* Mobile Builder / Preview Segmented Switcher */}
           <div
-            role="tablist"
+            role="radiogroup"
             aria-label="Studio workspace view"
             className="mb-5 flex items-center gap-1 rounded-full p-1 lg:hidden transition-colors duration-200"
             style={{ backgroundColor: 'var(--surface-container)' }}
           >
             <button
               type="button"
-              role="tab"
-              aria-selected={mobileTab === 'builder'}
+              role="radio"
+              aria-checked={mobileTab === 'builder'}
               onClick={() => setMobileTab('builder')}
               className="m3-focus flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-200"
               style={
@@ -612,8 +612,8 @@ export function StudioView({
 
             <button
               type="button"
-              role="tab"
-              aria-selected={mobileTab === 'preview'}
+              role="radio"
+              aria-checked={mobileTab === 'preview'}
               onClick={() => setMobileTab('preview')}
               className="m3-focus flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-200"
               style={
@@ -800,6 +800,8 @@ export function StudioView({
               ref={fileInputRef}
               type="file"
               multiple
+              aria-label="Upload configuration files"
+              tabIndex={-1}
               accept=".md,.mdc,.json,.toml,.cursorrules,text/plain,application/json"
               className="hidden"
               onChange={(e) => {

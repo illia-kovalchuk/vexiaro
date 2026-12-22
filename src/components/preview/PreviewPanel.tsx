@@ -432,9 +432,11 @@ export function PreviewPanel({
           return (
             <button
               key={file.path}
+              id={`preview-tab-${file.path.replace(/[^a-zA-Z0-9_-]/g, '-')}`}
               type="button"
               role="tab"
               aria-selected={isSelected}
+              aria-controls="preview-code-tabpanel"
               title={file.isEdited ? `${file.path} (edited)` : file.path}
               onClick={() => setActivePath(file.path)}
               className="m3-focus inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs font-medium transition-colors duration-200"
@@ -457,11 +459,14 @@ export function PreviewPanel({
               )}
               <span>{tabLabel}</span>
               {file.isEdited && (
-                <span
-                  aria-label="Edited"
-                  className="inline-block h-2 w-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: 'var(--primary)' }}
-                />
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: 'var(--primary)' }}
+                  />
+                  <span className="sr-only"> (edited)</span>
+                </>
               )}
             </button>
           );
@@ -470,6 +475,13 @@ export function PreviewPanel({
 
       {/* Code Preview / Editor Block */}
       <div
+        id="preview-code-tabpanel"
+        role="tabpanel"
+        aria-labelledby={
+          activeFile
+            ? `preview-tab-${activeFile.path.replace(/[^a-zA-Z0-9_-]/g, '-')}`
+            : undefined
+        }
         className="mt-2.5 overflow-hidden rounded-2xl transition-colors duration-200"
         style={{ backgroundColor: 'var(--surface-container-high)' }}
       >
