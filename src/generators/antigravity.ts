@@ -39,10 +39,10 @@ export function generateAntigravityFiles(config: StudioConfig): GeneratedFile[] 
     geminiSections.push(
       '',
       '## Available Skills',
-      ...config.skills.map(
-        (skill) =>
-          `- \`${slugify(skill.name, 'skill')}\`: ${skill.triggerWhen || 'Invoke when relevant.'}`
-      )
+      ...config.skills.map((skill) => {
+        const slug = slugify(skill.name, 'skill');
+        return `- \`${slug}\` (\`.agents/skills/${slug}/SKILL.md\`): ${skill.triggerWhen || 'Invoke when relevant.'}`;
+      })
     );
   }
 
@@ -80,7 +80,7 @@ export function generateAntigravityFiles(config: StudioConfig): GeneratedFile[] 
     });
   }
 
-  // 3. .agents/skills/<name>.md
+  // 3. .agents/skills/<slug>/SKILL.md
   for (const skill of config.skills) {
     const slug = slugify(skill.name, 'skill');
     const content = [
@@ -100,7 +100,7 @@ export function generateAntigravityFiles(config: StudioConfig): GeneratedFile[] 
     ].join('\n');
 
     files.push({
-      path: `.agents/skills/${slug}.md`,
+      path: `.agents/skills/${slug}/SKILL.md`,
       language: 'markdown',
       content,
       tokens: estimateTokens(content),

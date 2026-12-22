@@ -19,6 +19,7 @@ import {
 import { parseImportedConfigs } from '../parsers/configImporter';
 import type {
   GeneratedFile,
+  ImportMode,
   ImportResult,
   ProjectRules,
   SkillConfig,
@@ -27,6 +28,7 @@ import type {
   SubagentConfig,
   TargetOS,
   TargetPlatform,
+  ValidationIssue,
 } from '../types/config';
 import { McpSection } from './builder/McpSection';
 import { PlatformSelector } from './builder/PlatformSelector';
@@ -41,7 +43,11 @@ interface StudioViewProps {
   config: StudioConfig;
   files: GeneratedFile[];
   totalTokens: number;
+  validationIssues: ValidationIssue[];
+  pendingSharedConfig: StudioConfig | null;
   loadedFromShareUrl: boolean;
+  onAcceptSharedConfig: () => void;
+  onDismissSharedConfig: () => void;
   onClearShareBanner: () => void;
   onSetPlatform: (platform: TargetPlatform) => void;
   onSetOS: (os: TargetOS) => void;
@@ -63,7 +69,9 @@ interface StudioViewProps {
     targetKind: 'skill' | 'mcp',
     targetId: string
   ) => void;
-  onApplyImport: (result: ImportResult) => void;
+  onApplyImport: (result: ImportResult, mode?: ImportMode) => void;
+  onSetFileOverride: (path: string, content: string) => void;
+  onRevertFileOverride: (path: string) => void;
   onResetConfig: () => void;
   onOpenMcpHub: () => void;
 }
@@ -91,7 +99,11 @@ export function StudioView({
   config,
   files,
   totalTokens,
+  validationIssues,
+  pendingSharedConfig,
   loadedFromShareUrl,
+  onAcceptSharedConfig,
+  onDismissSharedConfig,
   onClearShareBanner,
   onSetPlatform,
   onSetOS,
@@ -106,6 +118,8 @@ export function StudioView({
   onConnectNode,
   onDisconnectNode,
   onApplyImport,
+  onSetFileOverride,
+  onRevertFileOverride,
   onResetConfig,
   onOpenMcpHub,
 }: StudioViewProps) {
@@ -115,6 +129,7 @@ export function StudioView({
 
   // Import modal & drag-and-drop state
   const [importOpen, setImportOpen] = useState(false);
+  const [importMode, setImportMode] = useState<ImportMode>('replace');
   const [pasteFileName, setPasteFileName] = useState<string>('GEMINI.md');
   const [pasteContent, setPasteContent] = useState('');
   const [importFeedback, setImportFeedback] = useState<string | null>(null);
@@ -142,10 +157,10 @@ export function StudioView({
 
     const result = parseImportedConfigs(loaded);
     if (result.matchedFiles > 0) {
-      onApplyImport(result);
+      onApplyImport(result, importMode);
       setImportOpen(false);
       showImportFeedback(
-        `Imported ${result.matchedFiles} ${result.matchedFiles === 1 ? 'file' : 'files'}: ${result.summary.slice(0, 2).join(' · ')}`
+        `${importMode === 'merge' ? 'Merged' : 'Imported'} ${result.matchedFiles} ${result.matchedFiles === 1 ? 'file' : 'files'}: ${result.summary.slice(0, 2).join(' · ')}`
       );
     } else {
       showImportFeedback(
@@ -161,7 +176,7 @@ export function StudioView({
       { name: pasteFileName, content: trimmed },
     ]);
     if (result.matchedFiles > 0) {
-      onApplyImport(result);
+      onApplyImport(result, importMode);
       setPasteContent('');
       setImportOpen(false);
       showImportFeedback(result.summary[0] ?? `Imported ${pasteFileName}`);
@@ -257,8 +272,56 @@ export function StudioView({
         </div>
       )}
 
+      {/* Pending Shared Config Confirmation Banner */}
+      {pendingSharedConfig && (
+        <div
+          role="alertdialog"
+          aria-label="Confirm loading shared configuration"
+          className="mb-4 flex flex-col gap-3 rounded-3xl px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between transition-colors duration-200"
+          style={{
+            backgroundColor: 'var(--primary-container)',
+            color: 'var(--on-primary-container)',
+          }}
+        >
+          <div className="flex items-start gap-2.5 text-xs sm:items-center sm:text-sm">
+            <Link2 className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0" />
+            <span>
+              Shared configuration detected (
+              <strong className="font-semibold">
+                {pendingSharedConfig.rules.projectName.trim() || 'Untitled Project'}
+              </strong>
+              ). Load it into Studio or keep your current workspace?
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={onAcceptSharedConfig}
+              className="m3-focus rounded-full px-4 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90"
+              style={{
+                backgroundColor: 'var(--primary)',
+                color: 'var(--on-primary)',
+              }}
+            >
+              Load Shared
+            </button>
+            <button
+              type="button"
+              onClick={onDismissSharedConfig}
+              className="m3-focus rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200"
+              style={{
+                backgroundColor: 'var(--surface-container)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              Keep Mine
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Dismissible Shared URL Banner */}
-      {loadedFromShareUrl && (
+      {loadedFromShareUrl && !pendingSharedConfig && (
         <div
           role="status"
           className="mb-4 flex items-center justify-between gap-3 rounded-full px-4 py-2.5 text-xs font-medium transition-colors duration-200"
@@ -511,6 +574,9 @@ export function StudioView({
             projectName={config.rules.projectName}
             platform={config.platform}
             os={config.os}
+            issues={validationIssues}
+            onEditFile={onSetFileOverride}
+            onRevertFile={onRevertFileOverride}
           />
         </div>
       ) : (
@@ -606,6 +672,9 @@ export function StudioView({
                 projectName={config.rules.projectName}
                 platform={config.platform}
                 os={config.os}
+                issues={validationIssues}
+                onEditFile={onSetFileOverride}
+                onRevertFile={onRevertFileOverride}
               />
             </div>
           </div>
@@ -667,6 +736,63 @@ export function StudioView({
               >
                 <X className="h-4 w-4" />
               </button>
+            </div>
+
+            {/* Replace | Merge Mode Toggle */}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <span
+                className="text-xs font-semibold"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Import Strategy
+              </span>
+              <div
+                role="radiogroup"
+                aria-label="Import strategy"
+                className="inline-flex items-center gap-1 rounded-full p-1"
+                style={{ backgroundColor: 'var(--surface-container-high)' }}
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={importMode === 'replace'}
+                  onClick={() => setImportMode('replace')}
+                  className="m3-focus rounded-full px-3.5 py-1 text-xs font-semibold transition-colors duration-200"
+                  style={
+                    importMode === 'replace'
+                      ? {
+                          backgroundColor: 'var(--primary)',
+                          color: 'var(--on-primary)',
+                        }
+                      : {
+                          backgroundColor: 'transparent',
+                          color: 'var(--text-secondary)',
+                        }
+                  }
+                >
+                  Replace
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={importMode === 'merge'}
+                  onClick={() => setImportMode('merge')}
+                  className="m3-focus rounded-full px-3.5 py-1 text-xs font-semibold transition-colors duration-200"
+                  style={
+                    importMode === 'merge'
+                      ? {
+                          backgroundColor: 'var(--primary)',
+                          color: 'var(--on-primary)',
+                        }
+                      : {
+                          backgroundColor: 'transparent',
+                          color: 'var(--text-secondary)',
+                        }
+                  }
+                >
+                  Merge
+                </button>
+              </div>
             </div>
 
             {/* File Dropzone */}
@@ -764,7 +890,7 @@ export function StudioView({
                     color: 'var(--on-primary)',
                   }}
                 >
-                  Parse &amp; Import
+                  Parse &amp; {importMode === 'merge' ? 'Merge' : 'Import'}
                 </button>
               </div>
             </div>

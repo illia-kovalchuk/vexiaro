@@ -14,7 +14,7 @@ const PLATFORMS: Array<{
   {
     id: 'antigravity',
     label: 'Antigravity',
-    layoutHint: 'GEMINI.md, .agents/agents/*.md, .agents/skills/*.md, mcp_config.json',
+    layoutHint: 'GEMINI.md, .agents/agents/*.md, .agents/skills/*/SKILL.md, .agents/mcp_config.json',
   },
   {
     id: 'claude-code',

@@ -1,4 +1,6 @@
+import type { MouseEvent } from 'react';
 import {
+  ArrowLeftRight,
   ExternalLink,
   Layers,
   Moon,
@@ -8,6 +10,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { GITHUB_URL } from '../config/site';
+import { sectionToPath } from '../hooks/useRoute';
 import type { NavSection, ThemeMode } from '../types/config';
 import { Logo } from './Logo';
 
@@ -28,6 +31,7 @@ const NAV_ITEMS: Array<{
   { id: 'studio', label: 'Studio', icon: Sliders },
   { id: 'templates', label: 'Templates', icon: Layers },
   { id: 'mcp-hub', label: 'MCP Hub', icon: Plug },
+  { id: 'converter', label: 'Converter', icon: ArrowLeftRight },
 ];
 
 export function Header({
@@ -38,6 +42,16 @@ export function Header({
   onShare,
   enabledMcpCount,
 }: HeaderProps) {
+  const handleNavClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    section: NavSection
+  ) => {
+    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      onSelectSection(section);
+    }
+  };
+
   return (
     <header
       className="sticky top-0 z-30 backdrop-blur-md transition-colors duration-200"
@@ -49,14 +63,14 @@ export function Header({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-3">
           {/* Brand */}
-          <button
-            type="button"
-            onClick={() => onSelectSection('studio')}
+          <a
+            href={sectionToPath('studio')}
+            onClick={(e) => handleNavClick(e, 'studio')}
             className="m3-focus rounded-2xl py-1 pr-2 text-left transition-opacity hover:opacity-90"
             aria-label="Go to Vexiaro Studio"
           >
             <Logo />
-          </button>
+          </a>
 
           {/* Desktop Navigation Pills */}
           <nav
@@ -67,10 +81,10 @@ export function Header({
             {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
               const isActive = activeSection === id;
               return (
-                <button
+                <a
                   key={id}
-                  type="button"
-                  onClick={() => onSelectSection(id)}
+                  href={sectionToPath(id)}
+                  onClick={(e) => handleNavClick(e, id)}
                   aria-current={isActive ? 'page' : undefined}
                   className="m3-focus inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200"
                   style={
@@ -105,7 +119,7 @@ export function Header({
                       {enabledMcpCount}
                     </span>
                   )}
-                </button>
+                </a>
               );
             })}
           </nav>
@@ -164,17 +178,17 @@ export function Header({
         {/* Mobile Navigation Row */}
         <nav
           aria-label="Mobile navigation"
-          className="flex items-center gap-1.5 pb-3 md:hidden"
+          className="grid grid-cols-4 items-center gap-1.5 pb-3 md:hidden"
         >
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const isActive = activeSection === id;
             return (
-              <button
+              <a
                 key={id}
-                type="button"
-                onClick={() => onSelectSection(id)}
+                href={sectionToPath(id)}
+                onClick={(e) => handleNavClick(e, id)}
                 aria-current={isActive ? 'page' : undefined}
-                className="m3-focus flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition-colors duration-200"
+                className="m3-focus flex items-center justify-center gap-1 rounded-full px-2 py-2 text-[11px] font-medium transition-colors duration-200"
                 style={
                   isActive
                     ? {
@@ -187,27 +201,9 @@ export function Header({
                       }
                 }
               >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{label}</span>
-                {id === 'mcp-hub' && enabledMcpCount > 0 && (
-                  <span
-                    className="inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold"
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: 'var(--primary)',
-                            color: 'var(--on-primary)',
-                          }
-                        : {
-                            backgroundColor: 'var(--surface-container-high)',
-                            color: 'var(--text-primary)',
-                          }
-                    }
-                  >
-                    {enabledMcpCount}
-                  </span>
-                )}
-              </button>
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{label}</span>
+              </a>
             );
           })}
         </nav>

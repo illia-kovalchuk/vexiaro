@@ -15,6 +15,7 @@ import {
   type NodeTypes,
   type OnNodeDrag,
   type OnNodesChange,
+  type IsValidConnection,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import {
@@ -428,6 +429,14 @@ function GraphCanvasInner({
       }),
     ];
 
+    // Prune stale manual positions for nodes that no longer exist
+    const validIds = new Set(nextNodes.map((n) => n.id));
+    for (const key of Object.keys(manualPositionsRef.current)) {
+      if (!validIds.has(key)) {
+        delete manualPositionsRef.current[key];
+      }
+    }
+
     setNodes(nextNodes);
 
     // Clear selection if selected node was removed
@@ -503,6 +512,14 @@ function GraphCanvasInner({
     },
     [onConnectNode]
   );
+
+  const isValidConnection: IsValidConnection = useCallback((connection) => {
+    if (!connection.source || !connection.target) return false;
+    return (
+      parseOwnerNodeId(connection.source) !== null &&
+      parseTargetNodeId(connection.target) !== null
+    );
+  }, []);
 
   const handleEdgesDelete = useCallback(
     (deletedEdges: Edge[]) => {
@@ -658,7 +675,9 @@ function GraphCanvasInner({
         onNodesChange={handleNodesChange}
         onNodeDragStop={handleNodeDragStop}
         onConnect={handleConnect}
+        isValidConnection={isValidConnection}
         onEdgesDelete={handleEdgesDelete}
+        deleteKeyCode={null}
         onNodeClick={(_event, node) => setSelectedNodeId(node.id)}
         onPaneClick={() => setSelectedNodeId(null)}
         fitView

@@ -4,11 +4,13 @@ export type TargetOS = 'linux' | 'macos' | 'windows';
 
 export type ThemeMode = 'light' | 'dark';
 
-export type NavSection = 'studio' | 'templates' | 'mcp-hub';
+export type NavSection = 'studio' | 'templates' | 'mcp-hub' | 'converter';
 
 export type StudioViewMode = 'form' | 'graph';
 
 export type CliShell = 'bash' | 'powershell';
+
+export type ImportMode = 'replace' | 'merge';
 
 export type McpCategory =
   | 'Dev & Git'
@@ -84,6 +86,7 @@ export interface GeneratedFile {
   language: 'markdown' | 'json' | 'toml';
   content: string;
   tokens: number;
+  isEdited?: boolean;
 }
 
 export interface ImportResult {
@@ -91,4 +94,22 @@ export interface ImportResult {
   detectedPlatform?: TargetPlatform;
   matchedFiles: number;
   summary: string[];
+}
+
+export type ValidationSeverity = 'error' | 'warning';
+
+export interface ValidationIssue {
+  filePath: string;
+  severity: ValidationSeverity;
+  message: string;
+}
+
+export interface ConversionReport {
+  sourcePlatform: TargetPlatform | 'unknown';
+  targetPlatform: TargetPlatform;
+  preserved: string[];
+  adapted: string[];
+  warnings: string[];
+  convertedConfig: StudioConfig;
+  files: GeneratedFile[];
 }

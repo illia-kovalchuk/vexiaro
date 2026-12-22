@@ -47,12 +47,13 @@ function buildCodexConfigToml(config: StudioConfig): string {
     );
 
     if (serverCfg.env && Object.keys(serverCfg.env).length > 0) {
-      lines.push('');
-      lines.push(`# Required environment variables for ${preset.name}`);
-      lines.push(`[mcp_servers.${sectionName}.env]`);
-      for (const [envKey, envVal] of Object.entries(serverCfg.env)) {
-        lines.push(`${tomlKey(envKey)} = ${tomlString(envVal)}`);
-      }
+      const envKeys = Object.keys(serverCfg.env);
+      lines.push(
+        `# Forwarded from your shell environment (set in shell, never commit secrets)`
+      );
+      lines.push(
+        `env_vars = [${envKeys.map((k) => tomlString(k)).join(', ')}]`
+      );
     }
 
     lines.push('');

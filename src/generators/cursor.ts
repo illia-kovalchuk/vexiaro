@@ -91,8 +91,12 @@ export function generateCursorFiles(config: StudioConfig): GeneratedFile[] {
     });
   }
 
-  // 4. .cursor/mcp.json
-  const mcpContent = buildMcpServersJson(config.enabledMcpIds, config.os);
+  // 4. .cursor/mcp.json (uses ${env:VAR} interpolation for Cursor)
+  const mcpContent = buildMcpServersJson(
+    config.enabledMcpIds,
+    config.os,
+    'cursor'
+  );
   files.push({
     path: '.cursor/mcp.json',
     language: 'json',

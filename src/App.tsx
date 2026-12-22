@@ -1,20 +1,32 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
+import { ConverterView } from './components/ConverterView';
 import { Header } from './components/Header';
 import { McpHubView } from './components/McpHubView';
 import { StudioView } from './components/StudioView';
 import { TemplatesView } from './components/TemplatesView';
-import { generateFiles, getTotalTokens } from './generators';
+import {
+  applyFileOverrides,
+  generateFiles,
+  getTotalTokens,
+} from './generators';
+import { useRoute } from './hooks/useRoute';
 import { useStudioConfig } from './hooks/useStudioConfig';
 import { useTheme } from './hooks/useTheme';
-import type { NavSection, StudioTemplate } from './types/config';
+import type { ImportMode, StudioConfig, StudioTemplate } from './types/config';
 import { buildShareUrl, encodeConfigToHash } from './utils/shareUrl';
+import { validateGeneratedFiles } from './validators/configValidator';
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
+  const { section, navigate } = useRoute();
   const {
     config,
+    fileOverrides,
+    pendingSharedConfig,
     loadedFromShareUrl,
+    acceptSharedConfig,
+    dismissSharedConfig,
     clearShareBanner,
     setPlatform,
     setOS,
@@ -29,19 +41,45 @@ export default function App() {
     connectNode,
     disconnectNode,
     applyImport,
+    loadFullConfig,
     applyTemplate,
     resetConfig,
+    setFileOverride,
+    revertFileOverride,
   } = useStudioConfig();
 
-  const [activeSection, setActiveSection] = useState<NavSection>('studio');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const files = useMemo(() => generateFiles(config), [config]);
+  const files = useMemo(
+    () => applyFileOverrides(generateFiles(config), fileOverrides),
+    [config, fileOverrides]
+  );
   const totalTokens = useMemo(() => getTotalTokens(files), [files]);
+  const validationIssues = useMemo(() => validateGeneratedFiles(files), [files]);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    window.setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 2500);
+  }, []);
 
   const handleUseTemplate = (template: StudioTemplate) => {
     applyTemplate(template);
-    setActiveSection('studio');
+    navigate('studio');
+  };
+
+  const handleOpenConvertedInStudio = (
+    nextConfig: StudioConfig,
+    mode: ImportMode
+  ) => {
+    loadFullConfig(nextConfig, mode);
+    navigate('studio');
+    showToast(
+      mode === 'merge'
+        ? 'Merged converted config into Studio'
+        : 'Loaded converted config in Studio'
+    );
   };
 
   const handleShare = useCallback(async () => {
@@ -67,12 +105,8 @@ export default function App() {
       document.body.removeChild(textarea);
     }
 
-    const msg = 'Share link copied to clipboard!';
-    setToastMessage(msg);
-    window.setTimeout(() => {
-      setToastMessage((prev) => (prev === msg ? null : prev));
-    }, 2500);
-  }, [config]);
+    showToast('Share link copied to clipboard!');
+  }, [config, showToast]);
 
   return (
     <div
@@ -83,8 +117,8 @@ export default function App() {
       }}
     >
       <Header
-        activeSection={activeSection}
-        onSelectSection={setActiveSection}
+        activeSection={section}
+        onSelectSection={navigate}
         theme={theme}
         onToggleTheme={toggleTheme}
         onShare={handleShare}
@@ -92,12 +126,16 @@ export default function App() {
       />
 
       <main className="flex-1">
-        {activeSection === 'studio' && (
+        {section === 'studio' && (
           <StudioView
             config={config}
             files={files}
             totalTokens={totalTokens}
+            validationIssues={validationIssues}
+            pendingSharedConfig={pendingSharedConfig}
             loadedFromShareUrl={loadedFromShareUrl}
+            onAcceptSharedConfig={acceptSharedConfig}
+            onDismissSharedConfig={dismissSharedConfig}
             onClearShareBanner={clearShareBanner}
             onSetPlatform={setPlatform}
             onSetOS={setOS}
@@ -112,22 +150,32 @@ export default function App() {
             onConnectNode={connectNode}
             onDisconnectNode={disconnectNode}
             onApplyImport={applyImport}
+            onSetFileOverride={setFileOverride}
+            onRevertFileOverride={revertFileOverride}
             onResetConfig={resetConfig}
-            onOpenMcpHub={() => setActiveSection('mcp-hub')}
+            onOpenMcpHub={() => navigate('mcp-hub')}
           />
         )}
 
-        {activeSection === 'templates' && (
+        {section === 'templates' && (
           <TemplatesView onUseTemplate={handleUseTemplate} />
         )}
 
-        {activeSection === 'mcp-hub' && (
+        {section === 'mcp-hub' && (
           <McpHubView
             os={config.os}
             enabledMcpIds={config.enabledMcpIds}
             onChangeOS={setOS}
             onToggleMcp={toggleMcp}
-            onOpenStudio={() => setActiveSection('studio')}
+            onOpenStudio={() => navigate('studio')}
+          />
+        )}
+
+        {section === 'converter' && (
+          <ConverterView
+            defaultTargetPlatform={config.platform}
+            defaultOs={config.os}
+            onOpenInStudio={handleOpenConvertedInStudio}
           />
         )}
       </main>

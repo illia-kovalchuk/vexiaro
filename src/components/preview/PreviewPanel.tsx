@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
 import {
+  AlertCircle,
+  AlertTriangle,
   Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   FileCode2,
   FileText,
   Gauge,
+  Pencil,
+  RotateCcw,
   Terminal,
 } from 'lucide-react';
 import { generateCliScript } from '../../generators/cliScript';
@@ -15,6 +22,7 @@ import type {
   GeneratedFile,
   TargetOS,
   TargetPlatform,
+  ValidationIssue,
 } from '../../types/config';
 
 interface PreviewPanelProps {
@@ -23,6 +31,9 @@ interface PreviewPanelProps {
   projectName: string;
   platform: TargetPlatform;
   os: TargetOS;
+  issues?: ValidationIssue[];
+  onEditFile?: (path: string, content: string) => void;
+  onRevertFile?: (path: string) => void;
 }
 
 function getTabLabel(filePath: string): string {
@@ -54,6 +65,9 @@ export function PreviewPanel({
   projectName,
   platform,
   os,
+  issues,
+  onEditFile,
+  onRevertFile,
 }: PreviewPanelProps) {
   const [activePath, setActivePath] = useState<string>(files[0]?.path ?? '');
   const [copied, setCopied] = useState(false);
@@ -63,6 +77,8 @@ export function PreviewPanel({
   );
   const [exporting, setExporting] = useState(false);
   const [wrapMode, setWrapMode] = useState<'wrap' | 'scroll'>('wrap');
+  const [editorMode, setEditorMode] = useState<'preview' | 'edit'>('preview');
+  const [linterExpanded, setLinterExpanded] = useState(false);
 
   // Sync default CLI shell when TargetOS changes
   useEffect(() => {
@@ -82,6 +98,14 @@ export function PreviewPanel({
   }, [files, activePath]);
 
   const activeFile = files.find((file) => file.path === activePath) ?? files[0];
+  const canEdit = Boolean(onEditFile);
+
+  const errorCount = issues
+    ? issues.filter((issue) => issue.severity === 'error').length
+    : 0;
+  const warningCount = issues
+    ? issues.filter((issue) => issue.severity === 'warning').length
+    : 0;
 
   const handleCopy = async () => {
     if (!activeFile) return;
@@ -287,6 +311,114 @@ export function PreviewPanel({
         </div>
       </div>
 
+      {/* Validation / Linter Bar */}
+      {issues && (
+        <div
+          className="mt-3 rounded-2xl transition-colors duration-200"
+          style={{ backgroundColor: 'var(--surface-container-high)' }}
+        >
+          {errorCount === 0 && warningCount === 0 ? (
+            <div className="flex items-center justify-between gap-2 px-4 py-2 text-xs">
+              <span
+                className="inline-flex items-center gap-1.5 font-semibold"
+                style={{ color: 'var(--primary)' }}
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                <span>All checks passed</span>
+              </span>
+              <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                YAML · JSON · TOML
+              </span>
+            </div>
+          ) : (
+            <div>
+              <button
+                type="button"
+                onClick={() => setLinterExpanded((prev) => !prev)}
+                aria-expanded={linterExpanded}
+                className="m3-focus flex w-full items-center justify-between gap-2 rounded-2xl px-4 py-2 text-left text-xs font-semibold"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                <span className="inline-flex flex-wrap items-center gap-2">
+                  {errorCount > 0 ? (
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--primary)' }} />
+                  ) : (
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--primary)' }} />
+                  )}
+                  <span>
+                    {errorCount > 0 &&
+                      `${errorCount} ${errorCount === 1 ? 'error' : 'errors'}`}
+                    {errorCount > 0 && warningCount > 0 && ' · '}
+                    {warningCount > 0 &&
+                      `${warningCount} ${warningCount === 1 ? 'warning' : 'warnings'}`}
+                  </span>
+                </span>
+                {linterExpanded ? (
+                  <ChevronUp className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+                )}
+              </button>
+
+              {linterExpanded && (
+                <ul
+                  className="m3-scroll max-h-40 space-y-1.5 overflow-y-auto px-3 pb-3 pt-1"
+                  style={{
+                    borderTop:
+                      '1px solid color-mix(in srgb, var(--outline-variant) 50%, transparent)',
+                  }}
+                >
+                  {issues.map((issue, idx) => {
+                    const targetExists = files.some((f) => f.path === issue.filePath);
+                    return (
+                      <li key={`${issue.filePath}-${idx}`}>
+                        <button
+                          type="button"
+                          disabled={!targetExists}
+                          onClick={() => {
+                            if (targetExists) {
+                              setActivePath(issue.filePath);
+                            }
+                          }}
+                          className="m3-focus flex w-full items-start gap-2 rounded-xl px-2.5 py-1.5 text-left text-[11px] transition-colors duration-150 disabled:cursor-default"
+                          style={{
+                            backgroundColor: 'var(--surface-container)',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          <span
+                            className="mt-0.5 shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase"
+                            style={
+                              issue.severity === 'error'
+                                ? {
+                                    backgroundColor: 'var(--primary)',
+                                    color: 'var(--on-primary)',
+                                  }
+                                : {
+                                    backgroundColor: 'var(--primary-container)',
+                                    color: 'var(--on-primary-container)',
+                                  }
+                            }
+                          >
+                            {issue.severity}
+                          </span>
+                          <span className="min-w-0 flex-1 leading-snug">
+                            <span className="font-mono font-semibold">{issue.filePath}: </span>
+                            <span style={{ color: 'var(--text-secondary)' }}>
+                              {issue.message}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* File Tabs */}
       <div
         role="tablist"
@@ -303,7 +435,7 @@ export function PreviewPanel({
               type="button"
               role="tab"
               aria-selected={isSelected}
-              title={file.path}
+              title={file.isEdited ? `${file.path} (edited)` : file.path}
               onClick={() => setActivePath(file.path)}
               className="m3-focus inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs font-medium transition-colors duration-200"
               style={
@@ -324,12 +456,19 @@ export function PreviewPanel({
                 <FileText className="h-3.5 w-3.5 shrink-0" />
               )}
               <span>{tabLabel}</span>
+              {file.isEdited && (
+                <span
+                  aria-label="Edited"
+                  className="inline-block h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: 'var(--primary)' }}
+                />
+              )}
             </button>
           );
         })}
       </div>
 
-      {/* Code Preview Block */}
+      {/* Code Preview / Editor Block */}
       <div
         className="mt-2.5 overflow-hidden rounded-2xl transition-colors duration-200"
         style={{ backgroundColor: 'var(--surface-container-high)' }}
@@ -344,80 +483,159 @@ export function PreviewPanel({
                 color: 'var(--text-secondary)',
               }}
             >
-              <span
-                className="min-w-0 truncate font-mono font-medium"
-                style={{ color: 'var(--text-primary)' }}
-                title={activeFile.path}
-              >
-                {activeFile.path}
-              </span>
-
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="font-mono uppercase tracking-wider">
-                  {activeFile.language}
-                </span>
-
-                {/* Wrap / Scroll Segmented Toggle */}
-                <div
-                  role="radiogroup"
-                  aria-label="Code preview line wrapping"
-                  className="inline-flex items-center gap-0.5 rounded-full p-0.5"
-                  style={{ backgroundColor: 'var(--surface-container)' }}
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className="truncate font-mono font-medium"
+                  style={{ color: 'var(--text-primary)' }}
+                  title={activeFile.path}
                 >
+                  {activeFile.path}
+                </span>
+                {activeFile.isEdited && onRevertFile && (
                   <button
                     type="button"
-                    role="radio"
-                    aria-checked={wrapMode === 'wrap'}
-                    onClick={() => setWrapMode('wrap')}
-                    className="m3-focus rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors duration-200"
-                    style={
-                      wrapMode === 'wrap'
-                        ? {
-                            backgroundColor: 'var(--primary)',
-                            color: 'var(--on-primary)',
-                          }
-                        : {
-                            backgroundColor: 'transparent',
-                            color: 'var(--text-secondary)',
-                          }
-                    }
+                    onClick={() => onRevertFile(activeFile.path)}
+                    className="m3-focus inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-colors duration-150"
+                    style={{
+                      backgroundColor: 'var(--primary-container)',
+                      color: 'var(--on-primary-container)',
+                    }}
+                    title="Revert manual edits for this file"
                   >
-                    Wrap
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Revert</span>
                   </button>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={wrapMode === 'scroll'}
-                    onClick={() => setWrapMode('scroll')}
-                    className="m3-focus rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors duration-200"
-                    style={
-                      wrapMode === 'scroll'
-                        ? {
-                            backgroundColor: 'var(--primary)',
-                            color: 'var(--on-primary)',
-                          }
-                        : {
-                            backgroundColor: 'transparent',
-                            color: 'var(--text-secondary)',
-                          }
-                    }
+                )}
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {canEdit && (
+                  <div
+                    role="radiogroup"
+                    aria-label="Preview or Edit file"
+                    className="inline-flex items-center gap-0.5 rounded-full p-0.5"
+                    style={{ backgroundColor: 'var(--surface-container)' }}
                   >
-                    Scroll
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={editorMode === 'preview'}
+                      onClick={() => setEditorMode('preview')}
+                      className="m3-focus rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors duration-200"
+                      style={
+                        editorMode === 'preview'
+                          ? {
+                              backgroundColor: 'var(--primary)',
+                              color: 'var(--on-primary)',
+                            }
+                          : {
+                              backgroundColor: 'transparent',
+                              color: 'var(--text-secondary)',
+                            }
+                      }
+                    >
+                      Preview
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={editorMode === 'edit'}
+                      onClick={() => setEditorMode('edit')}
+                      className="m3-focus inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors duration-200"
+                      style={
+                        editorMode === 'edit'
+                          ? {
+                              backgroundColor: 'var(--primary)',
+                              color: 'var(--on-primary)',
+                            }
+                          : {
+                              backgroundColor: 'transparent',
+                              color: 'var(--text-secondary)',
+                            }
+                      }
+                    >
+                      <Pencil className="h-2.5 w-2.5" />
+                      <span>Edit</span>
+                    </button>
+                  </div>
+                )}
+
+                {editorMode === 'preview' && (
+                  <div
+                    role="radiogroup"
+                    aria-label="Code preview line wrapping"
+                    className="inline-flex items-center gap-0.5 rounded-full p-0.5"
+                    style={{ backgroundColor: 'var(--surface-container)' }}
+                  >
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={wrapMode === 'wrap'}
+                      onClick={() => setWrapMode('wrap')}
+                      className="m3-focus rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors duration-200"
+                      style={
+                        wrapMode === 'wrap'
+                          ? {
+                              backgroundColor: 'var(--primary)',
+                              color: 'var(--on-primary)',
+                            }
+                          : {
+                              backgroundColor: 'transparent',
+                              color: 'var(--text-secondary)',
+                            }
+                      }
+                    >
+                      Wrap
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={wrapMode === 'scroll'}
+                      onClick={() => setWrapMode('scroll')}
+                      className="m3-focus rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors duration-200"
+                      style={
+                        wrapMode === 'scroll'
+                          ? {
+                              backgroundColor: 'var(--primary)',
+                              color: 'var(--on-primary)',
+                            }
+                          : {
+                              backgroundColor: 'transparent',
+                              color: 'var(--text-secondary)',
+                            }
+                      }
+                    >
+                      Scroll
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
-            <pre
-              className={`m3-scroll max-h-[58vh] overflow-y-auto p-4 font-mono text-xs leading-relaxed ${
-                wrapMode === 'wrap'
-                  ? 'whitespace-pre-wrap break-words'
-                  : 'whitespace-pre overflow-x-auto'
-              }`}
-              style={{ color: 'var(--text-primary)' }}
-            >
-              <code>{activeFile.content}</code>
-            </pre>
+            {canEdit && editorMode === 'edit' && onEditFile ? (
+              <textarea
+                aria-label={`Edit ${activeFile.path}`}
+                value={activeFile.content}
+                onChange={(e) => onEditFile(activeFile.path, e.target.value)}
+                spellCheck={false}
+                className="m3-input m3-scroll block min-h-[380px] max-h-[58vh] w-full resize-y p-4 font-mono text-xs leading-relaxed"
+                style={{
+                  backgroundColor: 'var(--surface-container-high)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+            ) : (
+              <pre
+                className={`m3-scroll max-h-[58vh] overflow-y-auto p-4 font-mono text-xs leading-relaxed ${
+                  wrapMode === 'wrap'
+                    ? 'whitespace-pre-wrap break-words'
+                    : 'whitespace-pre overflow-x-auto'
+                }`}
+                style={{ color: 'var(--text-primary)' }}
+              >
+                <code>{activeFile.content}</code>
+              </pre>
+            )}
           </>
         ) : (
           <div className="p-6 text-center text-xs" style={{ color: 'var(--text-secondary)' }}>

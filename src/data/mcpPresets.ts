@@ -87,31 +87,20 @@ export const MCP_PRESETS: McpServerPreset[] = [
     id: 'github',
     name: 'GitHub',
     description:
-      'Search repositories, review pull requests, triage issues, and inspect Actions workflows via GitHub API.',
+      'Official hosted GitHub MCP server via OAuth for repositories, pull requests, issues, and Actions workflows.',
     category: 'Dev & Git',
     docsUrl: 'https://github.com/github/github-mcp-server',
-    requiresEnv: ['GITHUB_PERSONAL_ACCESS_TOKEN'],
-    getConfig: (os) => ({
-      ...npxCommand(os, ['@modelcontextprotocol/server-github']),
-      env: {
-        GITHUB_PERSONAL_ACCESS_TOKEN: '${GITHUB_PERSONAL_ACCESS_TOKEN}',
-      },
-    }),
+    getConfig: (os) =>
+      npxCommand(os, ['mcp-remote', 'https://api.githubcopilot.com/mcp/']),
   },
   {
     id: 'vercel',
     name: 'Vercel',
     description:
-      'Inspect deployments, manage domains, read build logs, and configure Vercel projects from your AI assistant.',
+      'Official Vercel remote MCP server (browser OAuth) for deployments, domains, build logs, and project settings.',
     category: 'Dev & Git',
     docsUrl: 'https://vercel.com/docs/mcp/vercel-mcp',
-    requiresEnv: ['VERCEL_API_TOKEN'],
-    getConfig: (os) => ({
-      ...npxCommand(os, ['mcp-remote', 'https://mcp.vercel.com']),
-      env: {
-        VERCEL_API_TOKEN: '${VERCEL_API_TOKEN}',
-      },
-    }),
+    getConfig: (os) => npxCommand(os, ['mcp-remote', 'https://mcp.vercel.com']),
   },
   {
     id: 'filesystem',
@@ -139,17 +128,14 @@ export const MCP_PRESETS: McpServerPreset[] = [
     id: 'postgres',
     name: 'PostgreSQL',
     description:
-      'Read-only schema inspection and SQL query execution against local or remote PostgreSQL databases.',
+      'Schema inspection, query tuning, and safe SQL execution via postgres-mcp using DATABASE_URI.',
     category: 'Data & DB',
-    docsUrl: 'https://github.com/modelcontextprotocol/servers',
-    requiresEnv: ['POSTGRES_CONNECTION_STRING'],
+    docsUrl: 'https://github.com/crystaldba/postgres-mcp',
+    requiresEnv: ['DATABASE_URI'],
     getConfig: (os) => ({
-      ...npxCommand(os, [
-        '@modelcontextprotocol/server-postgres',
-        'postgresql://user:password@localhost:5432/mydb',
-      ]),
+      ...uvxCommand(os, ['postgres-mcp', '--access-mode=restricted']),
       env: {
-        POSTGRES_CONNECTION_STRING: '${POSTGRES_CONNECTION_STRING}',
+        DATABASE_URI: '${DATABASE_URI}',
       },
     }),
   },
@@ -234,27 +220,22 @@ export const MCP_PRESETS: McpServerPreset[] = [
     id: 'linear',
     name: 'Linear',
     description:
-      'Read issues, update ticket statuses, search roadmaps, and sync pull requests with your Linear workspace.',
+      'Official Linear remote MCP server (browser OAuth) for issues, roadmaps, and PR sync.',
     category: 'Productivity',
     docsUrl: 'https://linear.app/docs/mcp',
-    requiresEnv: ['LINEAR_API_KEY'],
-    getConfig: (os) => ({
-      ...npxCommand(os, ['mcp-remote', 'https://mcp.linear.app/sse']),
-      env: {
-        LINEAR_API_KEY: '${LINEAR_API_KEY}',
-      },
-    }),
+    getConfig: (os) =>
+      npxCommand(os, ['mcp-remote', 'https://mcp.linear.app/sse']),
   },
   {
     id: 'brave-search',
     name: 'Brave Search',
     description:
-      'Real-time web and local search powered by the Brave Search API for verifying current APIs and advisories.',
+      'Official Brave Search MCP server for real-time web and local search to verify current APIs and advisories.',
     category: 'Browser & QA',
-    docsUrl: 'https://github.com/modelcontextprotocol/servers',
+    docsUrl: 'https://github.com/brave/brave-search-mcp-server',
     requiresEnv: ['BRAVE_API_KEY'],
     getConfig: (os) => ({
-      ...npxCommand(os, ['@modelcontextprotocol/server-brave-search']),
+      ...npxCommand(os, ['@brave/brave-search-mcp-server']),
       env: {
         BRAVE_API_KEY: '${BRAVE_API_KEY}',
       },
