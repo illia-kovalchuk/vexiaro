@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "@xyflow/react": "^13.1.0",
     "jszip": "^3.10.1",
     "lucide-react": "^0.511.0",

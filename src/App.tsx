@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 import { ConverterView } from './components/ConverterView';
 import { Header } from './components/Header';
 import { McpHubView } from './components/McpHubView';
@@ -116,6 +117,7 @@ export default function App() {
         color: 'var(--text-primary)',
       }}
     >
+      <Analytics />
       <Header
         activeSection={section}
         onSelectSection={navigate}
