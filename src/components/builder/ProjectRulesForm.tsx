@@ -50,7 +50,7 @@ export function ProjectRulesForm({ rules, onUpdate }: ProjectRulesFormProps) {
               type="text"
               value={rules.projectName}
               onChange={(e) => onUpdate({ projectName: e.target.value })}
-              placeholder="e.g. Vexiaro App"
+              placeholder="e.g. vexiaro-app"
               className="m3-input w-full rounded-2xl px-4 py-3 text-sm transition-colors duration-200"
               style={{
                 backgroundColor: 'var(--surface-container-high)',

@@ -76,10 +76,10 @@
   box-shadow: 0 0 0 2px var(--primary);
 }
 
-/* Subtle tonal scrollbars for code previews & tab strips */
+/* Tactile tonal scrollbars for code previews, tab strips & lists */
 .m3-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--outline-variant) transparent;
+  scrollbar-color: var(--outline-variant) color-mix(in srgb, var(--outline-variant) 22%, transparent);
 }
 
 .m3-scroll::-webkit-scrollbar {
@@ -88,16 +88,96 @@
 }
 
 .m3-scroll::-webkit-scrollbar-track {
-  background: transparent;
+  background-color: color-mix(in srgb, var(--outline-variant) 22%, transparent);
+  border-radius: 9999px;
 }
 
 .m3-scroll::-webkit-scrollbar-thumb {
   background-color: var(--outline-variant);
   border-radius: 9999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
 }
 
-.m3-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: var(--text-secondary);
+.m3-scroll::-webkit-scrollbar-thumb:hover,
+.m3-scroll::-webkit-scrollbar-thumb:active {
+  background-color: var(--primary);
+}
+
+/* Scoped Material 3 overrides for React Flow Node Graph */
+.vexiaro-flow {
+  background-color: var(--bg);
+  color: var(--text-primary);
+}
+
+.vexiaro-flow .react-flow__node {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.vexiaro-flow .react-flow__handle {
+  width: 11px;
+  height: 11px;
+  background-color: var(--primary);
+  border: 2px solid var(--surface-container);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.vexiaro-flow .react-flow__handle:hover {
+  transform: scale(1.25);
+}
+
+.vexiaro-flow .react-flow__edge-path {
+  stroke: var(--outline-variant);
+  stroke-width: 2;
+}
+
+.vexiaro-flow .react-flow__edge.selected .react-flow__edge-path,
+.vexiaro-flow .react-flow__edge:hover .react-flow__edge-path {
+  stroke: var(--primary);
+  stroke-width: 2.5;
+}
+
+.vexiaro-flow .react-flow__connection-path {
+  stroke: var(--primary);
+  stroke-width: 2.25;
+}
+
+.vexiaro-flow .react-flow__controls {
+  background-color: var(--surface-container);
+  border: none;
+  border-radius: 9999px;
+  padding: 4px;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.vexiaro-flow .react-flow__controls-button {
+  background-color: transparent;
+  border: none;
+  color: var(--text-primary);
+  border-radius: 9999px;
+  width: 30px;
+  height: 30px;
+}
+
+.vexiaro-flow .react-flow__controls-button:hover {
+  background-color: var(--surface-container-high);
+}
+
+.vexiaro-flow .react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+.vexiaro-flow .react-flow__attribution {
+  background-color: color-mix(in srgb, var(--surface-container) 82%, transparent);
+  color: var(--text-secondary);
+  border-radius: 9999px;
+  padding: 2px 8px;
+  margin: 8px;
+  font-size: 10px;
+}
+
+.vexiaro-flow .react-flow__attribution a {
+  color: var(--text-secondary);
 }

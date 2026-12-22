@@ -1,4 +1,5 @@
-import { ArrowUpRight, Check, Plug, Plus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, Check, Plug, Plus, Search, X } from 'lucide-react';
 import { MCP_PRESETS } from '../../data/mcpPresets';
 import type { TargetOS } from '../../types/config';
 
@@ -23,6 +24,19 @@ export function McpSection({
   onToggleMcp,
   onOpenMcpHub,
 }: McpSectionProps) {
+  const [query, setQuery] = useState('');
+
+  const filteredPresets = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return MCP_PRESETS;
+    return MCP_PRESETS.filter(
+      (preset) =>
+        preset.name.toLowerCase().includes(q) ||
+        preset.category.toLowerCase().includes(q) ||
+        preset.description.toLowerCase().includes(q)
+    );
+  }, [query]);
+
   return (
     <section
       className="rounded-3xl p-5 sm:p-6 transition-colors duration-200"
@@ -56,7 +70,7 @@ export function McpSection({
               </span>
             </h2>
             <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-              Auto-generates OS-specific MCP JSON commands.
+              Auto-generates OS-specific MCP JSON / TOML commands.
             </p>
           </div>
         </div>
@@ -75,15 +89,45 @@ export function McpSection({
         </button>
       </div>
 
-      {/* OS Segmented Control */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
-          Target OS
-        </span>
+      {/* OS Segmented Control & Quick Filter */}
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 sm:max-w-xs">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2"
+            style={{ color: 'var(--text-secondary)' }}
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter MCP presets..."
+            aria-label="Filter MCP presets"
+            className="m3-input w-full rounded-full py-2 pr-8 pl-9 text-xs transition-colors duration-200"
+            style={{
+              backgroundColor: 'var(--surface-container-high)',
+              color: 'var(--text-primary)',
+            }}
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Clear MCP filter"
+              className="m3-focus absolute top-1/2 right-2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full"
+              style={{
+                backgroundColor: 'var(--surface-container)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <X className="h-3 w-3" />
+            </button>
+          )}
+        </div>
+
         <div
           role="radiogroup"
           aria-label="MCP target OS"
-          className="inline-flex items-center gap-1 rounded-full p-1 transition-colors duration-200"
+          className="inline-flex self-start items-center gap-1 rounded-full p-1 transition-colors duration-200 sm:self-auto"
           style={{ backgroundColor: 'var(--surface-container-high)' }}
         >
           {OS_OPTIONS.map((option) => {
@@ -115,61 +159,77 @@ export function McpSection({
         </div>
       </div>
 
-      {/* Preset Chips / Mini-Cards */}
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        {MCP_PRESETS.map((preset) => {
-          const isEnabled = enabledMcpIds.includes(preset.id);
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => onToggleMcp(preset.id)}
-              aria-pressed={isEnabled}
-              className="m3-focus flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-colors duration-200"
-              style={
-                isEnabled
-                  ? {
-                      backgroundColor: 'var(--primary-container)',
-                      color: 'var(--on-primary-container)',
-                    }
-                  : {
-                      backgroundColor: 'var(--surface-container-high)',
-                      color: 'var(--text-primary)',
-                    }
-              }
-            >
-              <div className="min-w-0">
-                <div className="truncate text-sm font-semibold">{preset.name}</div>
-                <div
-                  className="truncate text-[11px]"
-                  style={{
-                    color: isEnabled ? 'var(--on-primary-container)' : 'var(--text-secondary)',
-                    opacity: isEnabled ? 0.85 : 1,
-                  }}
-                >
-                  {preset.category}
-                </div>
-              </div>
-              <span
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors duration-200"
+      {/* Scrollable Preset Chips / Mini-Cards */}
+      {filteredPresets.length === 0 ? (
+        <div
+          className="rounded-2xl p-5 text-center text-xs"
+          style={{
+            backgroundColor: 'var(--surface-container-high)',
+            color: 'var(--text-secondary)',
+          }}
+        >
+          No presets match &ldquo;{query}&rdquo;.
+        </div>
+      ) : (
+        <div className="m3-scroll grid max-h-72 grid-cols-1 gap-2.5 overflow-y-auto pr-1.5 sm:grid-cols-2">
+          {filteredPresets.map((preset) => {
+            const isEnabled = enabledMcpIds.includes(preset.id);
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => onToggleMcp(preset.id)}
+                aria-pressed={isEnabled}
+                className="m3-focus flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-colors duration-200"
                 style={
                   isEnabled
                     ? {
-                        backgroundColor: 'var(--primary)',
-                        color: 'var(--on-primary)',
+                        backgroundColor: 'var(--primary-container)',
+                        color: 'var(--on-primary-container)',
                       }
                     : {
-                        backgroundColor: 'var(--surface-container)',
-                        color: 'var(--text-secondary)',
+                        backgroundColor: 'var(--surface-container-high)',
+                        color: 'var(--text-primary)',
                       }
                 }
               >
-                {isEnabled ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold">{preset.name}</div>
+                  <div
+                    className="truncate text-[11px]"
+                    style={{
+                      color: isEnabled ? 'var(--on-primary-container)' : 'var(--text-secondary)',
+                      opacity: isEnabled ? 0.85 : 1,
+                    }}
+                  >
+                    {preset.category}
+                  </div>
+                </div>
+                <span
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors duration-200"
+                  style={
+                    isEnabled
+                      ? {
+                          backgroundColor: 'var(--primary)',
+                          color: 'var(--on-primary)',
+                        }
+                      : {
+                          backgroundColor: 'var(--surface-container)',
+                          color: 'var(--text-secondary)',
+                        }
+                  }
+                >
+                  {isEnabled ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <Plus className="h-3.5 w-3.5" />
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

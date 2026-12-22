@@ -14,7 +14,7 @@ const PLATFORMS: Array<{
   {
     id: 'antigravity',
     label: 'Antigravity',
-    layoutHint: 'GEMINI.md, .agents/agents/*.md, .agents/skills/*/SKILL.md, mcp_config.json',
+    layoutHint: 'GEMINI.md, .agents/agents/*.md, .agents/skills/*.md, mcp_config.json',
   },
   {
     id: 'claude-code',
@@ -24,7 +24,12 @@ const PLATFORMS: Array<{
   {
     id: 'cursor',
     label: 'Cursor',
-    layoutHint: '.cursorrules, .cursor/rules/*.mdc, .cursor/mcp.json',
+    layoutHint: '.cursor/rules/*.mdc, .cursor/mcp.json',
+  },
+  {
+    id: 'codex',
+    label: 'Codex',
+    layoutHint: 'AGENTS.md, .codex/skills/*/SKILL.md, .codex/config.toml',
   },
 ];
 

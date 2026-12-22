@@ -1,6 +1,7 @@
 import type { GeneratedFile, StudioConfig } from '../types/config';
 import { generateAntigravityFiles } from './antigravity';
 import { generateClaudeCodeFiles } from './claudeCode';
+import { generateCodexFiles } from './codex';
 import { generateCursorFiles } from './cursor';
 
 export function generateFiles(config: StudioConfig): GeneratedFile[] {
@@ -9,6 +10,8 @@ export function generateFiles(config: StudioConfig): GeneratedFile[] {
       return generateClaudeCodeFiles(config);
     case 'cursor':
       return generateCursorFiles(config);
+    case 'codex':
+      return generateCodexFiles(config);
     case 'antigravity':
     default:
       return generateAntigravityFiles(config);

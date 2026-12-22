@@ -1,10 +1,21 @@
-export type TargetPlatform = 'antigravity' | 'claude-code' | 'cursor';
+export type TargetPlatform = 'antigravity' | 'claude-code' | 'cursor' | 'codex';
 
 export type TargetOS = 'linux' | 'macos' | 'windows';
 
 export type ThemeMode = 'light' | 'dark';
 
 export type NavSection = 'studio' | 'templates' | 'mcp-hub';
+
+export type StudioViewMode = 'form' | 'graph';
+
+export type CliShell = 'bash' | 'powershell';
+
+export type McpCategory =
+  | 'Dev & Git'
+  | 'Browser & QA'
+  | 'Data & DB'
+  | '3D & Design'
+  | 'Productivity';
 
 export interface ProjectRules {
   projectName: string;
@@ -40,7 +51,7 @@ export interface McpServerPreset {
   id: string;
   name: string;
   description: string;
-  category: '3D & Creative' | 'Docs & Context' | 'Cloud & Deploy' | 'Version Control' | 'Local System';
+  category: McpCategory;
   docsUrl: string;
   requiresEnv?: string[];
   getConfig: (os: TargetOS) => McpServerCommand;
@@ -53,6 +64,10 @@ export interface StudioConfig {
   subagents: SubagentConfig[];
   skills: SkillConfig[];
   enabledMcpIds: string[];
+  /** Maps skill.id -> owner node IDs ('orchestrator' or subagent.id) */
+  skillLinks?: Record<string, string[]>;
+  /** Maps mcpPreset.id -> owner node IDs ('orchestrator' or subagent.id) */
+  mcpLinks?: Record<string, string[]>;
 }
 
 export interface StudioTemplate {
@@ -66,7 +81,14 @@ export interface StudioTemplate {
 
 export interface GeneratedFile {
   path: string;
-  language: 'markdown' | 'json';
+  language: 'markdown' | 'json' | 'toml';
   content: string;
   tokens: number;
+}
+
+export interface ImportResult {
+  config: Partial<StudioConfig>;
+  detectedPlatform?: TargetPlatform;
+  matchedFiles: number;
+  summary: string[];
 }

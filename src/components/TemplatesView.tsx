@@ -10,6 +10,7 @@ const PLATFORM_LABELS: Record<TargetPlatform, string> = {
   antigravity: 'Antigravity',
   'claude-code': 'Claude Code',
   cursor: 'Cursor',
+  codex: 'Codex',
 };
 
 export function TemplatesView({ onUseTemplate }: TemplatesViewProps) {

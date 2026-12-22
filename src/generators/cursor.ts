@@ -2,6 +2,7 @@ import type { GeneratedFile, StudioConfig } from '../types/config';
 import {
   buildMcpServersJson,
   estimateTokens,
+  formatSubagentAssignments,
   slugify,
   yamlQuote,
 } from './utils';
@@ -51,6 +52,7 @@ export function generateCursorFiles(config: StudioConfig): GeneratedFile[] {
       ...(agent.model.trim() ? [`> Preferred model: \`${agent.model.trim()}\``] : []),
       '',
       agent.instructions.trim() || 'Follow core project rules.',
+      ...formatSubagentAssignments(agent.id, config),
       '',
     ].join('\n');
 

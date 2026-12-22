@@ -2,6 +2,7 @@ import type { GeneratedFile, StudioConfig } from '../types/config';
 import {
   buildMcpServersJson,
   estimateTokens,
+  formatSubagentAssignments,
   slugify,
   yamlQuote,
 } from './utils';
@@ -67,6 +68,7 @@ export function generateAntigravityFiles(config: StudioConfig): GeneratedFile[] 
       `# ${agent.role.trim() || agent.name.trim() || 'Subagent'}`,
       '',
       agent.instructions.trim() || 'Follow the project rules in GEMINI.md.',
+      ...formatSubagentAssignments(agent.id, config),
       '',
     ].join('\n');
 

@@ -4,7 +4,7 @@ export const DEFAULT_CONFIG: StudioConfig = {
   platform: 'antigravity',
   os: 'linux',
   rules: {
-    projectName: 'Vexiaro App',
+    projectName: 'vexiaro-app',
     techStack: 'Vite, React 19, TypeScript, Tailwind CSS',
     systemInstructions:
       'Write clean, strongly typed TypeScript code. Prefer modular components, zero-runtime-overhead patterns, and accessible semantic HTML. Keep functions small and pure where possible.',

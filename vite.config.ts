@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
-  const siteUrl = (env.VITE_SITE_URL || 'https://vexiaro.dev').replace(/\/+$/, '');
+  const siteUrl = (env.VITE_SITE_URL || 'https://www.vexiaro.dev').replace(/\/+$/, '');
 
   return {
     plugins: [

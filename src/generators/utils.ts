@@ -1,5 +1,5 @@
 import { getMcpPresetById } from '../data/mcpPresets';
-import type { McpServerCommand, TargetOS } from '../types/config';
+import type { McpServerCommand, StudioConfig, TargetOS } from '../types/config';
 
 export function slugify(input: string, fallback = 'untitled'): string {
   const cleaned = input
@@ -37,4 +37,26 @@ export function yamlQuote(value: string): string {
     return `"${normalized.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
   }
   return normalized;
+}
+
+export function formatSubagentAssignments(
+  subagentId: string,
+  config: StudioConfig
+): string[] {
+  const assignedSkills = config.skills
+    .filter((skill) => (config.skillLinks?.[skill.id] ?? []).includes(subagentId))
+    .map((skill) => `\`${slugify(skill.name, 'skill')}\``);
+
+  const assignedMcps = config.enabledMcpIds
+    .filter((mcpId) => (config.mcpLinks?.[mcpId] ?? []).includes(subagentId))
+    .map((mcpId) => `\`${mcpId}\``);
+
+  const lines: string[] = [];
+  if (assignedSkills.length > 0) {
+    lines.push('', `**Assigned Skills:** ${assignedSkills.join(', ')}`);
+  }
+  if (assignedMcps.length > 0) {
+    lines.push('', `**Assigned MCP Tools:** ${assignedMcps.join(', ')}`);
+  }
+  return lines;
 }

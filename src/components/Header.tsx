@@ -1,4 +1,12 @@
-import { ExternalLink, Layers, Moon, Plug, Sliders, Sun } from 'lucide-react';
+import {
+  ExternalLink,
+  Layers,
+  Moon,
+  Plug,
+  Share2,
+  Sliders,
+  Sun,
+} from 'lucide-react';
 import { GITHUB_URL } from '../config/site';
 import type { NavSection, ThemeMode } from '../types/config';
 import { Logo } from './Logo';
@@ -8,6 +16,7 @@ interface HeaderProps {
   onSelectSection: (section: NavSection) => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
+  onShare: () => void;
   enabledMcpCount: number;
 }
 
@@ -26,6 +35,7 @@ export function Header({
   onSelectSection,
   theme,
   onToggleTheme,
+  onShare,
   enabledMcpCount,
 }: HeaderProps) {
   return (
@@ -104,6 +114,21 @@ export function Header({
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={onShare}
+              className="m3-focus inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors duration-200 sm:px-4"
+              style={{
+                backgroundColor: 'var(--primary-container)',
+                color: 'var(--on-primary-container)',
+              }}
+              aria-label="Copy shareable configuration link"
+              title="Copy Share Link"
+            >
+              <Share2 className="h-4 w-4" />
+              <span className="hidden sm:inline">Share</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onToggleTheme}
               className="m3-focus inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200"
               style={{
@@ -124,13 +149,13 @@ export function Header({
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="m3-focus inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors duration-200"
+              className="m3-focus inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors duration-200 sm:px-4"
               style={{
                 backgroundColor: 'var(--surface-container)',
                 color: 'var(--text-primary)',
               }}
             >
-              <span>GitHub</span>
+              <span className="hidden sm:inline">GitHub</span>
               <ExternalLink className="h-3.5 w-3.5 opacity-80" />
             </a>
           </div>
